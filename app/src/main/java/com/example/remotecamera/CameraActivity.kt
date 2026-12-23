@@ -30,11 +30,15 @@ class CameraActivity : AppCompatActivity() {
     private lateinit var previewView: PreviewView
     private var imageCapture: ImageCapture? = null
     private var autoCaptureRequested = false
+    private var keepServiceRunning = false
     private var captureStarted = false
 
     private val cameraPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) startCamera()
+            if (granted) {
+                startCaptureServiceIfRequested()
+                startCamera()
+            }
             else {
                 Toast.makeText(this, "카메라 권한이 필요합니다.", Toast.LENGTH_LONG).show()
                 finish()
@@ -44,6 +48,7 @@ class CameraActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         autoCaptureRequested = intent.getBooleanExtra(EXTRA_AUTO_CAPTURE, false)
+        keepServiceRunning = intent.getBooleanExtra(EXTRA_START_SERVICE, false)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -91,10 +96,17 @@ class CameraActivity : AppCompatActivity() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
             == PackageManager.PERMISSION_GRANTED
         ) {
+            startCaptureServiceIfRequested()
             startCamera()
         } else {
             cameraPermission.launch(Manifest.permission.CAMERA)
         }
+    }
+
+    private fun startCaptureServiceIfRequested() {
+        if (!keepServiceRunning) return
+        val serviceIntent = Intent(this, CaptureService::class.java)
+        ContextCompat.startForegroundService(this, serviceIntent)
     }
 
     private fun startCamera() {
@@ -187,5 +199,6 @@ class CameraActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_AUTO_CAPTURE = "extra_auto_capture"
+        const val EXTRA_START_SERVICE = "extra_start_capture_service"
     }
 }
