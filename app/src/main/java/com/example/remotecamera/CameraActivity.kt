@@ -50,7 +50,7 @@ class CameraActivity : AppCompatActivity() {
         }
 
         val title = TextView(this).apply {
-            text = if (autoCaptureRequested) "자동 촬영 진행 중 · 전면 카메라" else "전면 카메라 촬영"
+            text = if (autoCaptureRequested) "자동 촬영 진행 중 · 후면 카메라" else "후면 카메라 촬영"
             textSize = 18f
             gravity = Gravity.CENTER
             setPadding(12, 18, 12, 18)
@@ -114,7 +114,7 @@ class CameraActivity : AppCompatActivity() {
                 cameraProvider.unbindAll()
                 cameraProvider.bindToLifecycle(
                     this,
-                    CameraSelector.DEFAULT_FRONT_CAMERA,
+                    CameraSelector.DEFAULT_BACK_CAMERA,
                     preview,
                     imageCapture!!
                 )
@@ -130,7 +130,7 @@ class CameraActivity : AppCompatActivity() {
                     }, 1500)
                 }
             } catch (exception: Exception) {
-                Toast.makeText(this, "전면 카메라를 시작할 수 없습니다: ${exception.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "후면 카메라를 시작할 수 없습니다: ${exception.message}", Toast.LENGTH_LONG).show()
                 finish()
             }
         }, ContextCompat.getMainExecutor(this))
