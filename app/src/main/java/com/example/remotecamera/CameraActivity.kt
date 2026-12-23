@@ -5,7 +5,6 @@ import android.content.ContentValues
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.provider.MediaStore
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.Button
@@ -29,6 +28,8 @@ class CameraActivity : AppCompatActivity() {
 
     private lateinit var previewView: PreviewView
     private var imageCapture: ImageCapture? = null
+    private var autoCaptureRequested = false
+    private var captureStarted = false
 
     private val cameraPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -41,14 +42,15 @@ class CameraActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        autoCaptureRequested = intent.getBooleanExtra(EXTRA_AUTO_CAPTURE, false)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
 
         val title = TextView(this).apply {
-            text = "전면 카메라 촬영"
-            textSize = 20f
+            text = if (autoCaptureRequested) "자동 촬영 진행 중 · 전면 카메라" else "전면 카메라 촬영"
+            textSize = 18f
             gravity = Gravity.CENTER
             setPadding(12, 18, 12, 18)
         }
@@ -115,6 +117,17 @@ class CameraActivity : AppCompatActivity() {
                     preview,
                     imageCapture
                 )
+
+                if (autoCaptureRequested) {
+                    previewView.postDelayed({
+                        if (!isFinishing && !isDestroyed && lifecycle.currentState.isAtLeast(
+                                androidx.lifecycle.Lifecycle.State.RESUMED
+                            )
+                        ) {
+                            takePhoto()
+                        }
+                    }, 1500)
+                }
             } catch (exception: Exception) {
                 Toast.makeText(this, "전면 카메라를 시작할 수 없습니다: ${exception.message}", Toast.LENGTH_LONG).show()
                 finish()
@@ -123,10 +136,12 @@ class CameraActivity : AppCompatActivity() {
     }
 
     private fun takePhoto() {
+        if (captureStarted) return
         val capture = imageCapture ?: run {
             Toast.makeText(this, "카메라 준비 중입니다.", Toast.LENGTH_SHORT).show()
             return
         }
+        captureStarted = true
 
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.KOREA)
             .format(Date())
@@ -158,6 +173,7 @@ class CameraActivity : AppCompatActivity() {
                 }
 
                 override fun onError(exception: ImageCaptureException) {
+                    captureStarted = false
                     Toast.makeText(
                         this@CameraActivity,
                         "사진 저장 실패: ${exception.message}",
@@ -166,5 +182,9 @@ class CameraActivity : AppCompatActivity() {
                 }
             }
         )
+    }
+
+    companion object {
+        const val EXTRA_AUTO_CAPTURE = "extra_auto_capture"
     }
 }
