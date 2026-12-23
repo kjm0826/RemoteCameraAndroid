@@ -27,6 +27,9 @@ GitHub Actions가 `main` 또는 `master` 브랜치에 push되거나 Actions의 `
 - Android SDK 35
 - minSdk 29
 
+## 자동 빌드
+소스가 `main` 브랜치에 반영되면 GitHub Actions가 Debug APK 빌드를 시작합니다. 실행 상태는 저장소의 Actions 탭에서 확인할 수 있습니다.
+
 ## 권한
 - `READ_PHONE_STATE`: 전화 상태 감지
 - `POST_NOTIFICATIONS`: 촬영 요청 알림
