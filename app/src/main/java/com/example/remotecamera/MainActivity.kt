@@ -2,6 +2,7 @@ package com.example.remotecamera
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -76,6 +77,14 @@ class MainActivity : AppCompatActivity() {
         }
         root.addView(permissionButton)
 
+        val cameraTestButton = Button(this).apply {
+            text = "카메라 직접 테스트"
+            setOnClickListener {
+                startActivity(Intent(this@MainActivity, CameraActivity::class.java))
+            }
+        }
+        root.addView(cameraTestButton)
+
         statusText = TextView(this).apply {
             textSize = 14f
             setPadding(0, 24, 0, 0)
@@ -83,7 +92,7 @@ class MainActivity : AppCompatActivity() {
         root.addView(statusText)
 
         val note = TextView(this).apply {
-            text = "\n사용 방법\n1. 이 휴대폰에서 전화 상태 및 알림 권한을 허용합니다.\n2. 허용할 발신번호를 저장합니다.\n3. 등록된 번호로 전화하면 알림이 표시됩니다.\n4. 알림을 열고 카메라 화면에서 직접 촬영합니다.\n\n발신번호가 Android에서 제공되지 않는 경우 인증에 실패하며 촬영 알림은 표시되지 않습니다."
+            text = "\n사용 방법\n1. 필수 권한을 허용합니다.\n2. 허용할 발신번호를 저장합니다.\n3. 등록된 번호로 전화하면 촬영 요청 알림이 표시됩니다.\n4. 알림을 열고 카메라 화면에서 직접 촬영합니다.\n\n전화번호 확인을 위해 전화 상태 및 통화기록 권한이 필요합니다. Android 정책 또는 기기 설정에서 통화기록 권한이 차단되면 발신번호를 확인할 수 없습니다."
             textSize = 13f
         }
         root.addView(note)
@@ -94,7 +103,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun requestAppPermissions() {
-        val permissions = mutableListOf(Manifest.permission.READ_PHONE_STATE)
+        val permissions = mutableListOf(
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.READ_CALL_LOG
+        )
         if (Build.VERSION.SDK_INT >= 33) {
             permissions.add(Manifest.permission.POST_NOTIFICATIONS)
         }
@@ -102,16 +114,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updatePermissionStatus() {
-        val phone = ContextCompat.checkSelfPermission(
-            this, Manifest.permission.READ_PHONE_STATE
-        ) == PackageManager.PERMISSION_GRANTED
+        val phone = hasPermission(Manifest.permission.READ_PHONE_STATE)
+        val callLog = hasPermission(Manifest.permission.READ_CALL_LOG)
         val notifications = Build.VERSION.SDK_INT < 33 ||
-            ContextCompat.checkSelfPermission(
-                this, Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
+            hasPermission(Manifest.permission.POST_NOTIFICATIONS)
 
-        statusText.text = "전화 상태 권한: ${if (phone) "허용" else "미허용"}\n알림 권한: ${if (notifications) "허용" else "미허용"}"
+        statusText.text = "전화 상태 권한: ${if (phone) "허용" else "미허용"}\n" +
+            "발신번호 확인 권한: ${if (callLog) "허용" else "미허용"}\n" +
+            "알림 권한: ${if (notifications) "허용" else "미허용"}"
     }
+
+    private fun hasPermission(permission: String): Boolean =
+        ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
 
     private fun getSavedNumber(): String =
         getSharedPreferences(PREFS, Context.MODE_PRIVATE)
