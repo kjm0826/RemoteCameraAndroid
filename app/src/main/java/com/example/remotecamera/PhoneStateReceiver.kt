@@ -27,7 +27,7 @@ class PhoneStateReceiver : BroadcastReceiver() {
         if (autoCaptureEnabled && MainActivity.isVisibleToUser) {
             val cameraIntent = Intent(context, CameraActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                putExtra(CameraActivity.EXTRA_AUTO_CAPTURE, true)
+                putExtra("extra_auto_capture", true)
             }
             try {
                 context.startActivity(cameraIntent)
