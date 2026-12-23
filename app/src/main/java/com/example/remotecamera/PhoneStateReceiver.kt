@@ -13,19 +13,30 @@ class PhoneStateReceiver : BroadcastReceiver() {
         val state = intent.getStringExtra(TelephonyManager.EXTRA_STATE)
         if (state != TelephonyManager.EXTRA_STATE_RINGING) return
 
-        // Android/통신사/권한 정책에 따라 번호가 null일 수 있습니다.
         val incomingNumber = intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER)
-        val allowedNumber = context.getSharedPreferences(
-            MainActivity.PREFS, Context.MODE_PRIVATE
-        ).getString(MainActivity.KEY_ALLOWED_NUMBER, null)
+        val prefs = context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE)
+        val allowedNumber = prefs.getString(MainActivity.KEY_ALLOWED_NUMBER, null)
 
         if (allowedNumber.isNullOrBlank() || incomingNumber.isNullOrBlank()) return
 
         val incoming = incomingNumber.filter { it.isDigit() }
         val allowed = allowedNumber.filter { it.isDigit() }
+        if (incoming.isEmpty() || incoming != allowed) return
 
-        if (incoming.isNotEmpty() && incoming == allowed) {
-            showCaptureNotification(context)
+        val autoCaptureEnabled = prefs.getBoolean(MainActivity.KEY_AUTO_CAPTURE_ENABLED, false)
+        if (autoCaptureEnabled && MainActivity.isVisibleToUser) {
+            val cameraIntent = Intent(context, CameraActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                putExtra(CameraActivity.EXTRA_AUTO_CAPTURE, true)
+            }
+            try {
+                context.startActivity(cameraIntent)
+                return
+            } catch (_: Exception) {
+                // If Android blocks activity launch, fall back to the user-visible notification.
+            }
         }
+
+        showCaptureNotification(context)
     }
 }
