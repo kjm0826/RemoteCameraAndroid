@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.Button
@@ -115,7 +116,7 @@ class CameraActivity : AppCompatActivity() {
                     this,
                     CameraSelector.DEFAULT_FRONT_CAMERA,
                     preview,
-                    imageCapture
+                    imageCapture!!
                 )
 
                 if (autoCaptureRequested) {
