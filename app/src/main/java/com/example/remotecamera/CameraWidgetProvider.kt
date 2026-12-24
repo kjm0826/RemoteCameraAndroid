@@ -43,6 +43,7 @@ class CameraWidgetProvider : AppWidgetProvider() {
             val startIntent = Intent(context, CameraActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra(CameraActivity.EXTRA_START_SERVICE, true)
+                putExtra(CameraActivity.EXTRA_AUTO_CAPTURE, true)
             }
             val startPendingIntent = PendingIntent.getActivity(
                 context, 4201, startIntent,
